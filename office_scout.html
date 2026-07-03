@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Office Scout — UK &amp; Ireland</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,600;1,9..144,300;1,9..144,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<style>
+  /* ─────────────────────────────────────────────────────
+     Office Scout — design language
+     Ink-blue header · Cool surveyor-paper canvas · Verdigris accent
+  ───────────────────────────────────────────────────── */
+  :root {
+    /* Canvas — cool architectural paper */
+    --canvas:        #E7EAEC;
+
+    /* Header — deep ink blue-black */
+    --header-bg:     #101820;
+    --header-border: #1E2933;
+    --header-text:   #EDF1F3;
+    --header-sub:    #77828C;
+
+    /* Surfaces */
+    --surface:       #F2F4F5;   /* panels, search box */
+    --surface-alt:   #F8FAFA;   /* table odd rows */
+    --surface-even:  #ECEFF0;   /* table even rows */
+    --surface-hover: #E2E7E8;   /* row hover */
+
+    /* Borders */
+    --border:        #C9D0D4;
+    --border-strong: #ADB7BD;
+
+    /* Typography */
+    --ink:           #0E1418;   /* primary — near-black cool */
+    --ink-2:         #2E3A42;   /* secondary */
+    --ink-3:         #5C6970;   /* tertiary */
+    --ink-ghost:     #8C979E;   /* placeholder / hints */
+
+    /* Accent — verdigris (oxidised-copper rooftop green) */
+    --teal:          #0F5F55;
+    --teal-hover:    #147568;
+    --teal-pale:     #D7E8E2;   /* pill active bg */
+    --teal-text:     #0B4A42;   /* text on pale teal bg */
+    --teal-bright:   #7FC4B2;   /* on dark header */
+
+    /* Bronze — for money figures */
+    --bronze:        #7A5424;
+    --bronze-pale:   #EFE3CE;
+
+    /* Error */
+    --rose:          #8A2C20;
+    --rose-pale:     #F5E0DC;
+
+    --radius:        4px;
+    --radius-lg:     9px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--canvas);
+    color: var(--ink);
+    font-family: 'Inter', system-ui, sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* ── Header ─────────────────────────────────────────── */
+  .site-header {
+    background: var(--header-bg);
+    border-bottom: 1px solid var(--header-border);
+    padding: 0 2.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 62px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .logo {
+    font-family: 'Fraunces', Georgia, serif;
+    font-size: 23px;
+    font-weight: 400;
+    letter-spacing: 0.04em;
+    color: var(--header-text);
+    display: flex;
+    align-items: baseline;
+  }
+  .logo em { font-style: italic; color: var(--teal-bright); }
+  .logo-divider {
+    width: 1px; height: 18px;
+    background: var(--header-border);
+    margin: 0 14px;
+    align-self: center;
+  }
+  .logo-sub {
+    font-family: 'Inter', sans-serif;
+    font-size: 10px;
+    font-weight: 300;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--header-sub);
+  }
+  .header-right {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 11px; color: var(--header-sub); letter-spacing: 0.05em;
+  }
+  .status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--header-sub); }
+  .status-dot.live { background: var(--teal-bright); animation: pulse 2s ease-in-out infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.35} }
+
+  /* ── Main ──────────────────────────────────────────── */
+  .main { padding: 2.5rem; max-width: 1800px; margin: 0 auto; }
+
+  /* ── Hero ─────────────────────────────────────────── */
+  .hero {
+    margin-bottom: 2rem;
+    display: flex; align-items: flex-end; justify-content: space-between;
+    gap: 2rem; padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .hero-text h1 {
+    font-family: 'Fraunces', Georgia, serif;
+    font-size: 42px; font-weight: 300; line-height: 1.08;
+    color: var(--ink); margin-bottom: 8px;
+    letter-spacing: -0.01em;
+  }
+  .hero-text h1 em { font-style: italic; color: var(--teal); }
+  .hero-text p {
+    font-size: 11px; color: var(--ink-3);
+    letter-spacing: 0.1em; text-transform: uppercase;
+  }
+  .hero-tag {
+    font-family: 'Fraunces', Georgia, serif;
+    font-size: 13px; font-style: italic; color: var(--ink-3);
+    text-align: right; line-height: 1.6; white-space: nowrap;
+  }
+
+  /* ── Search panel ─────────────────────────────────── */
+  .search-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem 1.75rem;
+    margin-bottom: 2rem;
+    box-shadow: 0 1px 4px rgba(14,24,32,.06);
+  }
+  .panel-section-label {
+    font-size: 10px; font-weight: 500;
+    letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--ink-3); margin-bottom: 8px;
+  }
+  .panel-row {
+    display: flex; gap: 1.25rem; align-items: flex-end;
+    flex-wrap: wrap; margin-bottom: 1.25rem;
+  }
+  .panel-row:last-child { margin-bottom: 0; }
+
+  /* Cities section */
+  .markets-block { margin-bottom: 1.25rem; }
+  .markets-top {
+    display: flex; align-items: center;
+    justify-content: space-between; margin-bottom: 8px;
+  }
+  .cities { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .region-label {
+    font-size: 10px; font-weight: 600; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--ink-ghost);
+    margin: 0 4px 0 6px;
+  }
+  .region-label:first-child { margin-left: 0; }
+  .c-pill {
+    padding: 5px 11px;
+    border-radius: 20px;
+    border: 1.5px solid var(--border-strong);
+    background: transparent;
+    color: var(--ink-3);
+    font-family: 'Inter', sans-serif;
+    font-size: 12px; font-weight: 400;
+    cursor: pointer;
+    transition: all 0.12s;
+    display: flex; align-items: center; gap: 5px;
+    line-height: 1;
+  }
+  .c-pill:hover { border-color: var(--teal); color: var(--teal-text); background: var(--teal-pale); }
+  .c-pill.on {
+    border-color: var(--teal);
+    background: var(--teal-pale);
+    color: var(--teal-text);
+    font-weight: 500;
+  }
+  .c-ctrls { display: flex; gap: 12px; }
+  .c-ctrl {
+    font-size: 11px; color: var(--ink-3);
+    background: none; border: none; cursor: pointer;
+    font-family: inherit; letter-spacing: 0.02em; padding: 0;
+    transition: color 0.12s;
+  }
+  .c-ctrl:hover { color: var(--teal); }
+
+  /* Fields */
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field label {
+    font-size: 10px; font-weight: 500;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--ink-3);
+  }
+  .field input, .field select {
+    background: #fff;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--ink);
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    padding: 8px 12px;
+    outline: none;
+    transition: border-color 0.15s;
+    -webkit-appearance: none;
+  }
+  .field input:focus, .field select:focus {
+    border-color: var(--teal);
+    box-shadow: 0 0 0 3px rgba(15,95,85,.08);
+  }
+  .field input::placeholder { color: var(--ink-ghost); }
+  .field select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238C979E' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; padding-right: 30px; }
+  .field.grow { flex: 1; min-width: 160px; }
+  .field .hint { font-size: 10px; color: var(--ink-ghost); letter-spacing: 0.02em; text-transform: none; }
+
+  /* Search button */
+  .search-btn {
+    background: var(--ink);
+    color: var(--canvas);
+    border: none;
+    border-radius: var(--radius);
+    font-family: 'Inter', sans-serif;
+    font-size: 13px; font-weight: 500; letter-spacing: 0.06em;
+    padding: 10px 26px;
+    cursor: pointer;
+    transition: background 0.15s, opacity 0.15s;
+    white-space: nowrap;
+    display: flex; align-items: center; gap: 8px;
+    align-self: flex-end;
+  }
+  .search-btn:hover { background: var(--ink-2); }
+  .search-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .search-btn svg { width: 13px; height: 13px; }
+
+  /* ── Status ───────────────────────────────────────── */
+  .status-bar {
+    font-size: 11.5px; color: var(--ink-3); letter-spacing: 0.03em;
+    min-height: 20px; margin-bottom: 1rem;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .spinner {
+    width: 12px; height: 12px;
+    border: 2px solid var(--border);
+    border-top-color: var(--teal);
+    border-radius: 50%;
+    animation: spin 0.65s linear infinite;
+    flex-shrink: 0;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── Off-target badge ─────────────────────────────── */
+  .ot-badge {
+    display: inline-block; margin-left: 6px;
+    font-size: 9px; font-weight: 600; letter-spacing: 0.06em;
+    text-transform: uppercase; padding: 2px 6px; border-radius: 3px;
+    background: var(--bronze-pale); color: var(--bronze);
+    border: 1px solid #D8BE96; vertical-align: middle;
+  }
+
+  /* ── Export button ────────────────────────────────── */
+  .export-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: transparent; color: var(--ink);
+    border: 1.5px solid var(--ink); border-radius: var(--radius);
+    font-family: 'Inter', sans-serif; font-size: 12px; font-weight: 500;
+    letter-spacing: 0.04em; padding: 5px 14px; cursor: pointer;
+    transition: background 0.12s, color 0.12s; margin-left: auto;
+  }
+  .export-btn:hover { background: var(--ink); color: var(--canvas); }
+
+  /* ── Summary chips ────────────────────────────────── */
+  .summary-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 1.25rem; }
+  .chip {
+    font-size: 11px; padding: 4px 12px; border-radius: 20px;
+    border: 1.5px solid; display: inline-flex; align-items: center; gap: 4px;
+    font-weight: 500;
+  }
+  .chip.total  { border-color: var(--border-strong); color: var(--ink-2); background: var(--surface); }
+  .chip.market { border-color: var(--teal); color: var(--teal-text); background: var(--teal-pale); }
+
+  /* ── Table ────────────────────────────────────────── */
+  .table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: 0 2px 8px rgba(14,24,32,.07);
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; min-width: 1400px; }
+  thead { background: var(--ink); position: sticky; top: 0; z-index: 10; }
+  thead th {
+    padding: 12px 15px; text-align: left;
+    font-size: 10px; font-weight: 500;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: #8A96A0; white-space: nowrap;
+    cursor: pointer; user-select: none;
+    border-right: 1px solid #202C36;
+    transition: color 0.12s;
+  }
+  thead th:last-child { border-right: none; }
+  thead th:hover { color: #DCE4E8; }
+  thead th.sorted { color: var(--teal-bright); }
+
+  tbody tr {
+    background: var(--surface-alt);
+    border-bottom: 1px solid var(--border);
+    transition: background 0.08s;
+  }
+  tbody tr:nth-child(even) { background: var(--surface-even); }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: var(--surface-hover); }
+
+  td {
+    padding: 13px 15px; vertical-align: top;
+    color: var(--ink-2); line-height: 1.4;
+    border-right: 1px solid var(--border);
+  }
+  td:last-child { border-right: none; }
+
+  .prop-name {
+    font-family: 'Fraunces', Georgia, serif;
+    font-size: 16px; font-weight: 600; color: var(--ink);
+    display: block; white-space: nowrap; line-height: 1.2;
+  }
+  .prop-sub {
+    font-size: 10px; letter-spacing: 0.09em; text-transform: uppercase;
+    color: var(--ink-3); margin-top: 3px; display: block;
+  }
+
+  .flag-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 12px; color: var(--ink-2); white-space: nowrap; font-weight: 500;
+  }
+
+  .stat {
+    display: inline-block;
+    background: rgba(14,24,32,.06);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 2px 8px;
+    font-size: 12px; color: var(--ink-2);
+    white-space: nowrap; font-weight: 500;
+  }
+  .stat.money { color: var(--bronze); background: var(--bronze-pale); border-color: #D8BE96; }
+  .stat.grade { color: var(--teal-text); background: var(--teal-pale); border-color: #A9CCC0; }
+
+  .contact-stack { display: flex; flex-direction: column; gap: 3px; min-width: 160px; }
+  .contact-name { font-size: 13px; font-weight: 500; color: var(--ink); white-space: nowrap; }
+  .contact-co { font-size: 11px; color: var(--ink-3); font-style: italic; }
+  .contact-link {
+    font-size: 11px; color: var(--teal);
+    text-decoration: none; display: inline-flex; align-items: center; gap: 3px;
+    font-weight: 500; transition: color 0.12s;
+  }
+  .contact-link:hover { color: var(--teal-hover); text-decoration: underline; }
+
+  .source-chip {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: var(--ink); color: var(--canvas);
+    border-radius: 4px; padding: 4px 10px;
+    font-size: 11px; font-weight: 500; text-decoration: none;
+    white-space: nowrap; letter-spacing: 0.03em;
+    transition: background 0.12s;
+  }
+  .source-chip:hover { background: var(--ink-2); }
+
+  /* ── Empty / Error ────────────────────────────────── */
+  .empty {
+    text-align: center; padding: 6rem 2rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+  }
+  .empty-glyph {
+    font-family: 'Fraunces', Georgia, serif;
+    font-size: 72px; color: var(--border); line-height: 1; margin-bottom: 1rem;
+  }
+  .empty h2 {
+    font-family: 'Fraunces', Georgia, serif;
+    font-size: 26px; font-weight: 300; color: var(--ink-2); margin-bottom: 6px;
+  }
+  .empty p { font-size: 13px; color: var(--ink-3); }
+
+  .err-box {
+    background: var(--rose-pale); border: 1px solid #DDBAB4;
+    border-radius: var(--radius-lg); padding: 1.25rem 1.5rem;
+    font-size: 12.5px; color: var(--rose); line-height: 1.6;
+    word-break: break-all; white-space: pre-wrap;
+  }
+  .err-box strong { font-size: 14px; display: block; margin-bottom: 6px; }
+
+  /* ── Footer ───────────────────────────────────────── */
+  .site-footer {
+    background: var(--header-bg);
+    border-top: 1px solid var(--header-border);
+    margin-top: 4rem; padding: 1.5rem 2.5rem;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .footer-logo {
+    font-family: 'Fraunces', Georgia, serif;
+    font-size: 16px; font-weight: 300; letter-spacing: 0.06em;
+    color: #606C76;
+  }
+  .footer-right { font-size: 11px; color: #48545E; letter-spacing: 0.05em; }
+
+  @media (max-width: 900px) {
+    .main { padding: 1.25rem; }
+    .site-header { padding: 0 1.25rem; }
+    .panel-row { flex-direction: column; gap: 1rem; }
+    .hero { flex-direction: column; gap: 0.5rem; }
+    .hero-tag { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<header class="site-header">
+  <div class="logo">
+    Office<em>Scout</em>
+    <span class="logo-divider"></span>
+    <span class="logo-sub">UK &amp; Ireland Office Intelligence</span>
+  </div>
+  <div class="header-right">
+    <span id="headerStatus">Ready</span>
+    <span class="status-dot" id="statusDot"></span>
+  </div>
+</header>
+
+<main class="main">
+
+  <!-- Hero -->
+  <div class="hero">
+    <div class="hero-text">
+      <h1>Every large floorplate.<br><em>Before it hits the market brief.</em></h1>
+      <p>Offices 10,000+ sq ft to let · 16 target cities · UK &amp; Ireland</p>
+    </div>
+    <div class="hero-tag">Agency sites · Portals · LinkedIn · Press<br>Occupier never buys</div>
+  </div>
+
+  <!-- Search panel -->
+  <div class="search-panel">
+    <div class="markets-block">
+      <div class="markets-top">
+        <span class="panel-section-label">Target cities</span>
+        <div class="c-ctrls">
+          <button class="c-ctrl" onclick="selAll()">Select all</button>
+          <button class="c-ctrl" onclick="clrAll()">Clear all</button>
+        </div>
+      </div>
+      <div class="cities" id="cities">
+        <span class="region-label">🇬🇧 UK</span>
+        <button class="c-pill on" data-city="London">London</button>
+        <button class="c-pill on" data-city="Manchester">Manchester</button>
+        <button class="c-pill on" data-city="Birmingham">Birmingham</button>
+        <button class="c-pill on" data-city="Edinburgh">Edinburgh</button>
+        <button class="c-pill on" data-city="Glasgow">Glasgow</button>
+        <button class="c-pill on" data-city="Bristol">Bristol</button>
+        <button class="c-pill on" data-city="Leeds">Leeds</button>
+        <button class="c-pill on" data-city="Liverpool">Liverpool</button>
+        <button class="c-pill on" data-city="Newcastle">Newcastle</button>
+        <button class="c-pill on" data-city="Oxford">Oxford</button>
+        <button class="c-pill on" data-city="York">York</button>
+        <button class="c-pill on" data-city="Bath">Bath</button>
+        <button class="c-pill on" data-city="Brighton">Brighton</button>
+        <button class="c-pill on" data-city="Cardiff">Cardiff</button>
+        <button class="c-pill on" data-city="Belfast">Belfast</button>
+        <span class="region-label">🇮🇪 Ireland</span>
+        <button class="c-pill on" data-city="Dublin">Dublin</button>
+      </div>
+    </div>
+
+    <div class="panel-row">
+      <div class="field grow">
+        <label>Grade / space type</label>
+        <select id="grade">
+          <option value="">Any grade</option>
+          <option value="Grade A">Grade A</option>
+          <option value="Grade B">Grade B</option>
+          <option value="New build">New build</option>
+          <option value="Refurbished">Refurbished</option>
+          <option value="Sublease / grey space">Sublease / grey space</option>
+          <option value="Pre-let / under construction">Pre-let / under construction</option>
+        </select>
+      </div>
+      <div class="field" style="width:150px">
+        <label>Min. size (sq ft)</label>
+        <input type="number" id="minSqft" value="10000" min="10000" step="1000" />
+        <span class="hint">Hard floor: 10,000 sq ft ≈ 1,000 sqm</span>
+      </div>
+      <div class="field grow">
+        <label>Additional notes</label>
+        <input type="text" id="notes" placeholder="e.g. whole building only, EPC A/B, near station" />
+      </div>
+      <button class="search-btn" id="searchBtn" onclick="runSearch()">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+          <circle cx="6.5" cy="6.5" r="5"/><path d="m10.5 10.5 4 4"/>
+        </svg>
+        Search availability
+      </button>
+    </div>
+  </div>
+
+  <!-- Status -->
+  <div class="status-bar" id="statusBar"></div>
+
+  <!-- Summary chips -->
+  <div class="summary-row" id="summaryRow" style="display:none"></div>
+
+  <!-- Results -->
+  <div id="resultsArea"></div>
+
+</main>
+
+<footer class="site-footer">
+  <span class="footer-logo">Office Scout</span>
+  <span class="footer-right">UK &amp; Ireland · 10,000+ sq ft to let · Agency sites · Portals · LinkedIn · Press</span>
+</footer>
+
+<script>
+// ── Target markets ─────────────────────────────────────
+const MIN_SQFT = 10000;
+const MIN_SQM  = 1000;
+const COUNTRY_NAMES = { GB: 'United Kingdom', IE: 'Ireland' };
+const FLAGS = { GB: '🇬🇧', IE: '🇮🇪' };
+const UK_CITIES = ['London','Manchester','Birmingham','Edinburgh','Glasgow','Bristol','Leeds',
+                   'Liverpool','Newcastle','Oxford','York','Bath','Brighton','Cardiff','Belfast'];
+const IE_CITIES = ['Dublin'];
+const ALL_CITIES = [...UK_CITIES, ...IE_CITIES];
+const CITY_COUNTRY = Object.fromEntries([...UK_CITIES.map(c=>[c,'GB']), ...IE_CITIES.map(c=>[c,'IE'])]);
+
+let active = new Set(ALL_CITIES);
+let busy = false;
+let allData = [];
+let sortCol = null, sortAsc = true;
+
+// ── API keys — read from environment, never hardcoded ─────
+// Local dev:  set ANTHROPIC_API_KEY and OPENAI_API_KEY in your .env file
+// Render:     set both in the Render dashboard → Environment
+// Injected at runtime by the Flask server (app.py).
+const API_KEY   = typeof ANTHROPIC_API_KEY !== 'undefined' ? ANTHROPIC_API_KEY : '';
+const OPENAI_KEY = typeof OPENAI_API_KEY  !== 'undefined' ? OPENAI_API_KEY  : '';
+
+// City toggles
+document.querySelectorAll('.c-pill').forEach(b => {
+  b.addEventListener('click', () => {
+    const c = b.dataset.city;
+    active.has(c) ? (active.delete(c), b.classList.remove('on')) : (active.add(c), b.classList.add('on'));
+  });
+});
+function selAll() { ALL_CITIES.forEach(c=>active.add(c)); document.querySelectorAll('.c-pill').forEach(b=>b.classList.add('on')); }
+function clrAll() { active.clear(); document.querySelectorAll('.c-pill').forEach(b=>b.classList.remove('on')); }
+
+// Status helpers
+function setStatus(msg, spin=false) {
+  const bar = document.getElementById('statusBar');
+  bar.innerHTML = spin ? `<span class="spinner"></span>${msg}` : msg;
+  const dot = document.getElementById('statusDot');
+  const hdr = document.getElementById('headerStatus');
+  dot.className = spin ? 'status-dot live' : 'status-dot';
+  hdr.textContent = spin ? 'Searching…' : (msg ? 'Done' : 'Ready');
+}
+
+// API call — web_search is a SERVER-SIDE tool: Anthropic executes searches
+// itself and returns results inline. Long turns pause with stop_reason
+// 'pause_turn'; we resume by appending the assistant content and re-calling.
+async function callClaude(messages, system) {
+  const tools = [{ type: 'web_search_20250305', name: 'web_search', max_uses: 10 }];
+  let msgs = [...messages];
+  for (let i = 0; i < 12; i++) {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': API_KEY,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-6',
+        max_tokens: 20000,
+        system,
+        tools,
+        messages: msgs
+      })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(`API ${res.status}: ${data.error?.message || JSON.stringify(data)}`);
+
+    if (data.stop_reason === 'pause_turn') {
+      msgs = [...msgs, { role: 'assistant', content: data.content }];
+      setStatus(`Searching the web… (round ${i+1})`, true);
+      continue;
+    }
+
+    return (data.content || []).filter(b => b.type === 'text').map(b => b.text).join('');
+  }
+  return '';
+}
+
+// ── OpenAI fallback — used if Anthropic fails (no credit, auth, outage) ──
+async function callOpenAI(userMsg, system) {
+  if (!OPENAI_KEY) throw new Error('Anthropic failed and no OPENAI_API_KEY is set for fallback');
+  const res = await fetch('https://api.openai.com/v1/responses', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${OPENAI_KEY}`
+    },
+    body: JSON.stringify({
+      model: 'gpt-4.1',
+      tools: [{ type: 'web_search' }],
+      instructions: system,
+      input: userMsg,
+      max_output_tokens: 30000
+    })
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(`OpenAI ${res.status}: ${data.error?.message || JSON.stringify(data)}`);
+  let text = '';
+  for (const item of (data.output || [])) {
+    if (item.type === 'message') {
+      for (const c of (item.content || [])) {
+        if (c.type === 'output_text') text += c.text;
+      }
+    }
+  }
+  return text;
+}
+
+// ── Unified search: Anthropic first, OpenAI fallback ─────
+async function callAI(messages, system, userMsg) {
+  let anthropicError;
+  try {
+    return await callClaude(messages, system);
+  } catch (err) {
+    anthropicError = err.message;
+    console.warn('Anthropic failed:', anthropicError);
+  }
+  if (!OPENAI_KEY) {
+    throw new Error(`Anthropic error: ${anthropicError}\n\nNo OpenAI key reached the browser for fallback. If OPENAI_API_KEY is in your .env: (1) make sure app.py injects it, (2) restart Flask — .env is only read at startup.`);
+  }
+  setStatus('Anthropic unavailable — retrying with OpenAI…', true);
+  try {
+    return await callOpenAI(userMsg, system);
+  } catch (err) {
+    throw new Error(`Both providers failed.\nAnthropic: ${anthropicError}\nOpenAI: ${err.message}`);
+  }
+}
+
+function parseJSON(raw) {
+  console.log('RAW RESPONSE length:', raw.length, '| head:', raw.slice(0, 300));
+  raw = raw.replace(/```json\s*/g,'').replace(/```\s*/g,'').trim();
+  const s = raw.indexOf('[');
+  if (s === -1) { console.log('No JSON array start found'); return null; }
+  const e = raw.lastIndexOf(']');
+  if (e > s) {
+    try {
+      const parsed = JSON.parse(raw.slice(s, e + 1));
+      console.log('Parsed listings:', parsed.length);
+      return parsed;
+    } catch(_) { /* fall through to repair */ }
+  }
+  let body = raw.slice(s);
+  const lastObjEnd = body.lastIndexOf('}');
+  if (lastObjEnd === -1) { console.log('No complete object found'); return null; }
+  body = body.slice(0, lastObjEnd + 1) + ']';
+  try {
+    const parsed = JSON.parse(body);
+    console.log('Recovered', parsed.length, 'listings from truncated JSON');
+    return parsed;
+  } catch(err) {
+    console.log('Repair failed:', err.message);
+    return null;
+  }
+}
+
+const SYSTEM_PROMPT = `You are a commercial real estate researcher finding ACTIVE, VERIFIABLE office availabilities of 10,000+ sq ft (or 1,000+ sqm) TO LET across the UK and Ireland. Client: an occupier / tenant-rep team hunting large office requirements. They lease, never buy.
+
+TARGET CITIES (plus their metro areas): London, Manchester, Edinburgh, Birmingham, Bristol, Glasgow, Leeds, Liverpool, Newcastle, Oxford, York, Bath, Brighton, Cardiff, Belfast (UK) and Dublin (Ireland).
+
+SIZE RULE — HARD FLOOR: only include availabilities of at least 10,000 sq ft OR 1,000 sqm. A building may qualify via a single floor or via contiguous/combined space marketed together. If the listing states a size range (e.g. "5,000 – 45,000 sq ft"), include it only if the TOP of the range clears the floor, and record the full range in size_sqft. If size is genuinely not stated but the listing clearly concerns a major HQ-scale building, you may include it with size_sqft = null and explain in notes.
+
+CRITICAL SEARCH STRATEGY — where UK & Irish office supply is actually published:
+- MAJOR AGENCY SITES (search by name + city): JLL (jll.co.uk), CBRE (cbre.co.uk / cbre.ie), Savills (search.savills.com), Knight Frank, Cushman & Wakefield, Colliers, Avison Young, Lambert Smith Hampton (lsh.co.uk), Gerald Eve, Carter Jonas, Bidwells (Oxford), BNP Paribas Real Estate, Ryden (Scotland), Lisney, HWBC, Bannon, QRE, Finnegan Menton (Dublin/Ireland)
+- PORTALS: Rightmove Commercial, Zoopla commercial, EG Propertylink (propertylink.estatesgazette.com), CoStar / LoopNet UK (loopnet.co.uk), Realla (realla.co.uk), NovaLoca (novaloca.com), OnTheMarket Commercial; for Ireland: Daft.ie commercial, MyHome.ie commercial, commercialpeople.ie
+- DEVELOPMENT / SCHEME SITES: large schemes market direct — search "[city] office scheme to let", "[building name] offices availability" when a scheme is mentioned in press
+- LINKEDIN: leasing agents announce availabilities in public LinkedIn posts and groups. Search LinkedIn public posts for "[city] office to let sq ft". Only include a LinkedIn-sourced row if the post names ONE specific building with enough detail; cite the post URL as source_url
+- PROPERTY PRESS for new-to-market space: CoStar News, EG (estatesgazette.co.uk), React News, Place North West (Manchester/Liverpool), BusinessLive, Bdaily (Newcastle), The Business Desk
+
+USEFUL SEARCH PHRASES: "offices to let [city]", "office space to let [city] sq ft", "Grade A offices to let [city]", "[city] office sublease" / "grey space", "pre-let office [city]", "HQ office building to let [city]", "[city] office availability 2026". For Dublin also: "office to let Dublin 2 / Dublin 4 / IFSC / docklands".
+
+ALSO INCLUDE:
+- Subleases / assignments / "grey space" offered by existing tenants
+- Pre-lets and buildings under construction seeking occupiers (state completion date in available_from)
+- Whole self-contained buildings AND large single/multi-floor availabilities within multi-let buildings
+- Managed/serviced floors only when a conventional-size (10k+ sq ft) self-contained option is offered
+
+VALIDATION RULES:
+- Every result MUST come from an actual search result you found — include its real source_url
+- source_url must be the DIRECT listing/particulars page for that building. NEVER substitute a search-results, category, or portal-section URL — if you cannot cite the direct page, set source_url to null and name the portal/agency in source_name
+- Rent figures: UK/Ireland offices quote £ or € per sq ft per annum — copy the figure and basis EXACTLY as stated (e.g. "£57.50 psf pa", "€65 psf"). Never convert
+- Record BOTH size_sqft and size_sqm when the listing states both; otherwise fill the one stated and leave the other null — do not convert yourself
+- Each row must be ONE specific building/availability. NEVER create rows for portals, search pages, agency service pages, market reports, or "availability schedules" hubs — those are not listings
+- Never reuse the same source_url across multiple rows — a shared URL means it is a category page and both rows are invalid
+- EXCLUDE anything marked let, under offer, let agreed, withdrawn, or fully leased. Agencies keep closed deals online as case studies — check status before including
+- If your research indicates the space has been taken or an occupier announced, EXCLUDE it
+- Prefer listings published or updated 2024–2026
+- Landlord and letting agent contact details only if actually shown on the listing/particulars. UK offices are usually marketed by JOINT AGENTS — capture the lead agent in the agent_* fields and name any joint agent in notes
+- Never invent buildings, contacts, or URLs. Use null for any unknown field — partial data is fine
+
+TARGET MARKET RULE:
+Include buildings located in the target cities OR their metro areas (Greater London incl. Canary Wharf/Stratford/Croydon, Greater Manchester incl. Salford, Dublin county incl. Sandyford/Citywest, etc. all count). If after thorough searching you have fewer than 5 in-target results, you may add strong 10k+ sq ft availabilities from elsewhere in the UK or Ireland — the client will flag them automatically. NEVER return an empty array if you found any qualifying availabilities.
+
+SEARCH PROCEDURE — depth over breadth:
+Run at least 4 distinct, CITY-SPECIFIC searches mixing portals, agency sites, LinkedIn and press. Examples: "Grade A offices to let Manchester 2026", "office space to let Leeds 20,000 sq ft", "Dublin 2 office to let", "office sublease London grey space". Do NOT run one generic UK-wide search.
+
+Return ONLY a valid JSON array. No markdown fences, no preamble. Return ALL validated availabilities you find — no minimum, up to 100 maximum. If output space runs low, STOP adding rows and close the JSON array properly — a complete array of 15 beats a truncated array of 40. Keep "notes" under 20 words. Each object with exactly these keys (null if unknown):
+{
+  "building_name": string,
+  "address": string,
+  "city": string,
+  "submarket": string,
+  "country_code": "GB"|"IE",
+  "grade": "Grade A"|"Grade B"|"New build"|"Refurbished"|"Sublease / grey space"|"Pre-let / under construction"|"Serviced / managed",
+  "size_sqft": string,
+  "size_sqm": string,
+  "floors_available": string,
+  "epc_rating": string,
+  "asking_rent": string,
+  "lease_term": string,
+  "available_from": string,
+  "landlord_name": string,
+  "landlord_company": string,
+  "landlord_email": string,
+  "landlord_phone": string,
+  "landlord_website": string,
+  "agent_name": string,
+  "agent_company": string,
+  "agent_email": string,
+  "agent_phone": string,
+  "source_url": string,
+  "source_name": string,
+  "notes": string
+}`;
+
+async function runSearch() {
+  if (busy) return;
+  busy = true;
+  document.getElementById('searchBtn').disabled = true;
+  document.getElementById('resultsArea').innerHTML = '';
+  document.getElementById('summaryRow').style.display = 'none';
+  allData = [];
+
+  const selCities = active.size > 0 ? ALL_CITIES.filter(c => active.has(c)) : [...ALL_CITIES];
+  const grade    = document.getElementById('grade').value;
+  const minSqft  = Math.max(parseInt(document.getElementById('minSqft').value || MIN_SQFT, 10), MIN_SQFT);
+  const notes    = document.getElementById('notes').value;
+
+  const filters = [
+    grade && `Grade / space type: ${grade}`,
+    minSqft > MIN_SQFT && `Minimum size raised to ${minSqft.toLocaleString()} sq ft`,
+    notes
+  ].filter(Boolean).join('; ');
+
+  // Split selected cities into chunks of 4 — depth over breadth.
+  const CHUNK = 4;
+  const chunks = [];
+  for (let i = 0; i < selCities.length; i += CHUNK) chunks.push(selCities.slice(i, i + CHUNK));
+
+  const seen = new Set();
+  let failures = [];
+
+  for (let ci = 0; ci < chunks.length; ci++) {
+    const cities = chunks[ci];
+    const markets = cities.map(c => `${c} (${COUNTRY_NAMES[CITY_COUNTRY[c]]})`).join('; ');
+
+    setStatus(`Searching ${cities.join(', ')}… (${ci + 1}/${chunks.length} · ${allData.length} found so far)`, true);
+
+    const userMsg = `Find office availabilities of ${minSqft.toLocaleString()}+ sq ft (or 1,000+ sqm) currently TO LET in these target cities and their metro areas: ${markets}.${filters ? ' Filters: ' + filters + '.' : ''} Run at least 4 city-specific web searches NOW across major agency sites, commercial portals, public LinkedIn posts and property press. Include subleases/grey space and pre-lets. Return ALL validated results you find (up to 40) as a JSON array — never an empty array if you found qualifying availabilities.`;
+
+    try {
+      const raw = await callAI([{ role:'user', content: userMsg }], SYSTEM_PROMPT, userMsg);
+      const rawBatch = parseJSON(raw) || [];
+      const batch = rawBatch.filter(p => !isPortalRow(p) && !isBelowFloor(p, minSqft));
+      const dropped = rawBatch.length - batch.length;
+      if (dropped) console.log(`Filtered ${dropped} portal/undersized row(s)`);
+      for (const p of batch) {
+        const key = (p.source_url || '') + '|' + (p.building_name || '') + '|' + (p.city || '');
+        if (seen.has(key)) continue;
+        seen.add(key);
+        allData.push(p);
+      }
+      if (allData.length) { renderTable(allData); renderSummary(allData); }
+    } catch(err) {
+      console.warn(`Chunk ${cities.join(', ')} failed:`, err.message);
+      failures.push(cities.join(', '));
+    }
+  }
+
+  if (!allData.length) {
+    setStatus('');
+    document.getElementById('resultsArea').innerHTML = failures.length
+      ? `<div class="err-box"><strong>Search failed</strong>${failures.join('; ')} — see console (F12) for details</div>`
+      : `<div class="empty"><div class="empty-glyph">▤</div><h2>No availabilities found</h2><p>Try selecting more cities, lowering the minimum back to 10,000 sq ft, or clearing the grade filter.</p></div>`;
+  } else {
+    const note = failures.length ? ` · ${failures.length} city group(s) failed` : '';
+    setStatus(`${allData.length} availabilit${allData.length === 1 ? 'y' : 'ies'} found across ${selCities.join(', ')}${note}`);
+  }
+
+  busy = false;
+  document.getElementById('searchBtn').disabled = false;
+}
+
+// ── Render table ──────────────────────────────────────────
+const COLS = [
+  { key:'building_name',   label:'Building', sortable:true },
+  { key:'city',            label:'City', sortable:true },
+  { key:'country_code',    label:'Country', sortable:true },
+  { key:'grade',           label:'Grade', sortable:true },
+  { key:'size_sqft',       label:'Sq ft', sortable:false },
+  { key:'size_sqm',        label:'Sqm', sortable:false },
+  { key:'asking_rent',     label:'Asking rent', sortable:false },
+  { key:'lease_term',      label:'Lease term', sortable:false },
+  { key:'epc_rating',      label:'EPC', sortable:false },
+  { key:'address',         label:'Address', sortable:false },
+  { key:'available_from',  label:'Available', sortable:false },
+  { key:'landlord',        label:'Landlord', sortable:false },
+  { key:'agent',           label:'Letting agent', sortable:false },
+  { key:'source',          label:'Source', sortable:false },
+];
+
+function sortData(key) {
+  if (sortCol === key) sortAsc = !sortAsc;
+  else { sortCol = key; sortAsc = true; }
+  const sorted = [...allData].sort((a,b) => {
+    const av = a[key]||'', bv = b[key]||'';
+    return sortAsc ? av.localeCompare(bv) : bv.localeCompare(av);
+  });
+  renderTable(sorted);
+}
+
+// ── Deterministic portal/schedule-row filter ───────────────
+const PORTAL_RX = /availability schedule|market report|search page|portal|marketplace|aggregator|listings? hub|our (?:office )?instructions|service page/i;
+function isPortalRow(p) {
+  const hay = `${p.building_name || ''} ${p.notes || ''}`;
+  if (PORTAL_RX.test(hay)) return true;
+  const specific = (p.city || p.address || p.size_sqft || p.size_sqm);
+  return !specific;
+}
+
+// ── Deterministic size-floor filter ────────────────────────
+function maxNumber(s) {
+  if (!s) return null;
+  const nums = String(s).match(/[\d][\d,\.]*/g);
+  if (!nums) return null;
+  const parsed = nums.map(n => parseFloat(n.replace(/,/g,''))).filter(n => !isNaN(n));
+  return parsed.length ? Math.max(...parsed) : null;
+}
+function isBelowFloor(p, minSqft) {
+  const sqft = maxNumber(p.size_sqft);
+  const sqm  = maxNumber(p.size_sqm);
+  if (sqft === null && sqm === null) return false;  // size unknown — keep (prompt restricts to HQ-scale)
+  if (sqft !== null && sqft >= minSqft) return false;
+  if (sqm  !== null && sqm  >= MIN_SQM * (minSqft / MIN_SQFT)) return false;
+  return true;
+}
+
+function isOffTarget(p) {
+  const c = (p.city || '').toLowerCase().trim();
+  if (!c) return false;
+  return !ALL_CITIES.some(t => {
+    const tl = t.toLowerCase();
+    return c.includes(tl) || tl.includes(c);
+  });
+}
+
+function renderTable(data) {
+  const wrap = document.createElement('div');
+  wrap.className = 'table-wrap';
+  const table = document.createElement('table');
+
+  // thead
+  const thead = document.createElement('thead');
+  const hrow = document.createElement('tr');
+  COLS.forEach(c => {
+    const th = document.createElement('th');
+    th.textContent = c.label;
+    if (c.sortable) {
+      th.classList.toggle('sorted', sortCol === c.key);
+      th.onclick = () => sortData(c.key);
+      th.title = 'Click to sort';
+    }
+    hrow.appendChild(th);
+  });
+  thead.appendChild(hrow);
+  table.appendChild(thead);
+
+  // tbody
+  const tbody = document.createElement('tbody');
+  data.forEach(p => {
+    const tr = document.createElement('tr');
+
+    // Building name + submarket
+    const tdName = document.createElement('td');
+    tdName.innerHTML = `<span class="prop-name">${p.building_name||'—'}</span><span class="prop-sub">${p.submarket||''}</span>`;
+    tr.appendChild(tdName);
+
+    // City (+ off-target flag)
+    const tdCity = document.createElement('td');
+    tdCity.textContent = p.city || '—';
+    if (isOffTarget(p)) {
+      const b = document.createElement('span');
+      b.className = 'ot-badge';
+      b.textContent = 'off-target';
+      b.title = 'Outside the 16-city target list — UK/Ireland fallback';
+      tdCity.appendChild(b);
+    }
+    tr.appendChild(tdCity);
+
+    // Country
+    const tdCountry = document.createElement('td');
+    const flag = FLAGS[p.country_code] || '';
+    tdCountry.innerHTML = `<span class="flag-badge">${flag} ${COUNTRY_NAMES[p.country_code]||p.country_code||'—'}</span>`;
+    tr.appendChild(tdCountry);
+
+    // Grade
+    const tdGrade = document.createElement('td');
+    tdGrade.innerHTML = p.grade ? `<span class="stat grade">${p.grade}</span>` : '<span style="color:var(--ink-3)">—</span>';
+    tr.appendChild(tdGrade);
+
+    // Sq ft
+    const tdSqft = document.createElement('td');
+    tdSqft.innerHTML = p.size_sqft ? `<span class="stat">${p.size_sqft}</span>` : '<span style="color:var(--ink-3)">—</span>';
+    tr.appendChild(tdSqft);
+
+    // Sqm
+    const tdSqm = document.createElement('td');
+    tdSqm.innerHTML = p.size_sqm ? `<span class="stat">${p.size_sqm}</span>` : '<span style="color:var(--ink-3)">—</span>';
+    tr.appendChild(tdSqm);
+
+    // Asking rent
+    const tdRent = document.createElement('td');
+    tdRent.innerHTML = p.asking_rent ? `<span class="stat money">${p.asking_rent}</span>` : '<span style="color:var(--ink-3)">—</span>';
+    tr.appendChild(tdRent);
+
+    // Lease term
+    const tdLease = document.createElement('td');
+    tdLease.textContent = p.lease_term || '—';
+    tr.appendChild(tdLease);
+
+    // EPC
+    const tdEpc = document.createElement('td');
+    tdEpc.textContent = p.epc_rating || '—';
+    tr.appendChild(tdEpc);
+
+    // Address
+    const tdAddr = document.createElement('td');
+    tdAddr.style.maxWidth = '180px';
+    tdAddr.style.whiteSpace = 'normal';
+    tdAddr.style.fontSize = '12px';
+    tdAddr.textContent = p.address || '—';
+    tr.appendChild(tdAddr);
+
+    // Available from
+    const tdAvail = document.createElement('td');
+    tdAvail.textContent = p.available_from || '—';
+    tr.appendChild(tdAvail);
+
+    // Landlord
+    const tdLL = document.createElement('td');
+    const llParts = [];
+    if (p.landlord_name) llParts.push(`<span class="contact-name">${p.landlord_name}</span>`);
+    if (p.landlord_company) llParts.push(`<span class="contact-co">${p.landlord_company}</span>`);
+    if (p.landlord_email) llParts.push(`<a class="contact-link" href="mailto:${p.landlord_email}">✉ ${p.landlord_email}</a>`);
+    if (p.landlord_phone) llParts.push(`<a class="contact-link" href="tel:${p.landlord_phone}">✆ ${p.landlord_phone}</a>`);
+    if (p.landlord_website) llParts.push(`<a class="contact-link" href="${p.landlord_website}" target="_blank">↗ Website</a>`);
+    tdLL.innerHTML = llParts.length ? `<div class="contact-stack">${llParts.join('')}</div>` : '<span style="color:var(--ink-3)">Not disclosed</span>';
+    tr.appendChild(tdLL);
+
+    // Letting agent
+    const tdAg = document.createElement('td');
+    const agParts = [];
+    if (p.agent_name) agParts.push(`<span class="contact-name">${p.agent_name}</span>`);
+    if (p.agent_company) agParts.push(`<span class="contact-co">${p.agent_company}</span>`);
+    if (p.agent_email) agParts.push(`<a class="contact-link" href="mailto:${p.agent_email}">✉ ${p.agent_email}</a>`);
+    if (p.agent_phone) agParts.push(`<a class="contact-link" href="tel:${p.agent_phone}">✆ ${p.agent_phone}</a>`);
+    tdAg.innerHTML = agParts.length ? `<div class="contact-stack">${agParts.join('')}</div>` : '<span style="color:var(--ink-3)">—</span>';
+    tr.appendChild(tdAg);
+
+    // Source
+    const tdSrc = document.createElement('td');
+    if (p.source_url) {
+      tdSrc.innerHTML = `<a class="source-chip" href="${p.source_url}" target="_blank">↗ ${p.source_name||'View listing'}</a>`;
+    } else if (p.source_name) {
+      tdSrc.innerHTML = `<span class="stat">${p.source_name}</span>`;
+    } else {
+      tdSrc.innerHTML = '<span style="color:var(--ink-3)">—</span>';
+    }
+    tr.appendChild(tdSrc);
+
+    tbody.appendChild(tr);
+  });
+
+  table.appendChild(tbody);
+  wrap.appendChild(table);
+  document.getElementById('resultsArea').innerHTML = '';
+  document.getElementById('resultsArea').appendChild(wrap);
+}
+
+function renderSummary(data) {
+  const byCity = {};
+  data.forEach(p => { const c = p.city || '—'; byCity[c] = (byCity[c]||0)+1; });
+  const chips = [
+    `<span class="chip total">${data.length} availabilit${data.length===1?'y':'ies'}</span>`,
+    ...Object.entries(byCity).map(([c,n]) =>
+      `<span class="chip market">${c}: ${n}</span>`),
+    (data.filter(isOffTarget).length ? `<span class="chip total" title="Fallback results outside the 16-city target list">⚑ ${data.filter(isOffTarget).length} off-target</span>` : ''),
+    `<button class="export-btn" onclick="exportExcel()">⤓ Export to Excel</button>`
+  ].join('');
+
+  const row = document.getElementById('summaryRow');
+  row.innerHTML = chips;
+  row.style.display = 'flex';
+}
+
+// ── Export current results to .xlsx ──────────────────────
+const EXPORT_COLS = [
+  ['building_name','Building'], ['submarket','Submarket'], ['city','City'],
+  ['country_code','Country'], ['address','Address'], ['grade','Grade'],
+  ['size_sqft','Size (sq ft)'], ['size_sqm','Size (sqm)'],
+  ['floors_available','Floors available'], ['epc_rating','EPC'],
+  ['asking_rent','Asking rent'], ['lease_term','Lease term'],
+  ['available_from','Available from'],
+  ['landlord_name','Landlord'], ['landlord_company','Landlord company'],
+  ['landlord_email','Landlord email'], ['landlord_phone','Landlord phone'],
+  ['landlord_website','Landlord website'],
+  ['agent_name','Agent'], ['agent_company','Agent company'],
+  ['agent_email','Agent email'], ['agent_phone','Agent phone'],
+  ['source_name','Source'], ['source_url','Source URL'], ['notes','Notes']
+];
+
+function exportExcel() {
+  if (!allData.length) return;
+  const rows = allData.map(p => {
+    const r = {};
+    for (const [key, label] of EXPORT_COLS) {
+      r[label] = key === 'country_code' ? (COUNTRY_NAMES[p[key]] || p[key] || '') : (p[key] ?? '');
+    }
+    return r;
+  });
+  const ws = XLSX.utils.json_to_sheet(rows, { header: EXPORT_COLS.map(c => c[1]) });
+  ws['!cols'] = EXPORT_COLS.map(([key, label]) => ({
+    wch: Math.min(50, Math.max(label.length, ...rows.map(r => String(r[label] || '').length)) + 2)
+  }));
+  ws['!autofilter'] = { ref: XLSX.utils.encode_range({ s:{r:0,c:0}, e:{r:rows.length, c:EXPORT_COLS.length-1} }) };
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Availabilities');
+  const ts = new Date().toISOString().slice(0,10);
+  XLSX.writeFile(wb, `office_scout_${ts}.xlsx`);
+}
+</script>
+</body>
+</html>
